@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.venv
+
+# Archivos de datos y sensibles
+*.xlsx
+*.xls
+*.csv
+*.zip
+*.docx
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Datos de prueba
+data/*.xlsx
+!data/usuarios_ejemplo.xlsx

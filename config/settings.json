@@ -1,0 +1,14 @@
+{
+  "app_name": "Banca Electrónica",
+  "version": "1.0.0",
+  "excel_file": "usuarios_ejemplo.xlsx",
+  "sheets": {
+    "movimientos": "Movimientos",
+    "sesiones": "Sesiones",
+    "resumen": "Resumen_Diario"
+  },
+  "ui": {
+    "use_colors": true,
+    "clear_screen": true
+  }
+}

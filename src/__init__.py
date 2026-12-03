@@ -1,0 +1,1 @@
+"""Banca Electrónica - Sistema de gestión de cuentas bancarias."""

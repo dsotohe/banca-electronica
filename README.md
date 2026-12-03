@@ -1,0 +1,68 @@
+# Banca Electrónica
+
+Sistema de gestión de cuentas bancarias con registro de movimientos, control de sesiones y persistencia en Excel. Desarrollado en Python como proyecto de portafolio para Desarrollador Junior / Application Support.
+
+## Características
+
+- 🔐 Autenticación de usuarios (usuario + contraseña)
+- 💰 Depósitos y retiros con validación de saldo
+- 📊 Registro de movimientos con fecha y hora
+- 💾 Persistencia de datos en archivos Excel
+- 🕒 Registro de sesiones (inicio y cierre)
+- 🖥️ Interfaz de línea de comandos (CLI) con menú interactivo
+- 🧪 Tests unitarios incluidos
+
+## Instalación
+
+```bash
+# Clonar el repositorio
+git clone https://github.com/dsotohe/banca-electronica.git
+cd banca-electronica
+
+# Crear entorno virtual (recomendado)
+python -m venv .venv
+source .venv/bin/activate  # En Windows: .venv\Scripts\activate
+
+# Instalar dependencias
+pip install -r requirements.txt
+```
+
+## Uso
+
+```bash
+python src/main.py
+```
+
+Sigue las instrucciones en pantalla para autenticarte y realizar operaciones bancarias.
+
+## Estructura del proyecto
+
+```
+banca-electronica/
+├── src/
+│   ├── models/        # Modelos de datos (Persona, Cliente, Cuenta)
+│   ├── services/      # Servicios (persistencia Excel, sesiones)
+│   ├── ui/            # Interfaz de usuario (menú CLI)
+│   └── main.py        # Punto de entrada
+├── tests/             # Tests unitarios
+├── config/            # Configuración externa
+├── data/              # Datos de ejemplo
+└── docs/              # Documentación técnica
+```
+
+## Tecnologías
+
+- Python 3.8+
+- pandas — manipulación de datos y Excel
+- openpyxl — lectura/escritura de archivos Excel
+- colorama — colores en terminal
+
+## Autor
+
+Desarrollado por **Daniel Soto Heredia** — Desarrollador Junior / Application Support
+
+🔗 [GitHub](https://github.com/dsotohe)
+
+## Licencia
+
+MIT
