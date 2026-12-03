@@ -25,6 +25,9 @@ source .venv/bin/activate  # En Windows: .venv\Scripts\activate
 
 # Instalar dependencias
 pip install -r requirements.txt
+
+# Generar el Excel de ejemplo (solo la primera vez)
+python data/generar_ejemplo.py
 ```
 
 ## Uso
@@ -52,7 +55,7 @@ banca-electronica/
 
 ## Tecnologías
 
-- Python 3.8+
+- Python 3.9+
 - pandas — manipulación de datos y Excel
 - openpyxl — lectura/escritura de archivos Excel
 - colorama — colores en terminal
