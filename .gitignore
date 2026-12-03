@@ -30,3 +30,8 @@ Thumbs.db
 data/*.xlsx
 !data/usuarios_ejemplo.xlsx*.bak
 __pycache__/
+
+# Archivos generados / temporales
+data/*.xlsx
+.~lock.*
+!data/usuarios_ejemplo.csv
