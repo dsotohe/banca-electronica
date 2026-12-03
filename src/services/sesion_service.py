@@ -9,16 +9,8 @@ class SesionService:
     def __init__(self, excel_service):
         self.excel_service = excel_service
 
-    def iniciar(
-        self, cliente, archivo_excel: str = "usuarios_ejemplo.xlsx"
-    ) -> None:
-        """
-        Inicia una sesión para un cliente y la registra.
-
-        Args:
-            cliente: Instancia de Cliente.
-            archivo_excel: Ruta del archivo Excel de persistencia.
-        """
+    def iniciar(self, cliente) -> None:
+        """Marca el inicio de sesión del cliente y lo registra."""
         cliente.iniciar_sesion()
         self.excel_service.guardar_sesion(
             usuario=cliente.usuario,
@@ -27,16 +19,8 @@ class SesionService:
             hoja="Sesiones",
         )
 
-    def cerrar(
-        self, cliente, archivo_excel: str = "usuarios_ejemplo.xlsx"
-    ) -> None:
-        """
-        Cierra la sesión de un cliente y la registra.
-
-        Args:
-            cliente: Instancia de Cliente.
-            archivo_excel: Ruta del archivo Excel de persistencia.
-        """
+    def cerrar(self, cliente) -> None:
+        """Marca el cierre de sesión y completa el registro de esa sesión."""
         cliente.cerrar_sesion()
         self.excel_service.guardar_sesion(
             usuario=cliente.usuario,

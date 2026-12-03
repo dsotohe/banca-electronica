@@ -43,8 +43,8 @@ Sigue las instrucciones en pantalla para autenticarte y realizar operaciones ban
 ```
 banca-electronica/
 ├── src/
-│   ├── models/        # Modelos de datos (Persona, Cliente, Cuenta)
-│   ├── services/      # Servicios (persistencia Excel, sesiones)
+│   ├── models/        # Modelos de datos (Persona, Cliente)
+│   ├── services/      # Servicios (Excel, sesiones, seguridad)
 │   ├── ui/            # Interfaz de usuario (menú CLI)
 │   └── main.py        # Punto de entrada
 ├── tests/             # Tests unitarios
@@ -52,6 +52,16 @@ banca-electronica/
 ├── data/              # Datos de ejemplo
 └── docs/              # Documentación técnica
 ```
+
+## Usuarios de ejemplo
+
+Al correr `python data/generar_ejemplo.py` se crea el Excel a partir del CSV (datos ficticios de demostración). Las contraseñas se guardan en el Excel con hash PBKDF2-SHA256 y sal, nunca en texto plano.
+
+| Usuario | Contraseña |
+|---|---|
+| juan.perez | clave123 |
+| maria.lopez | pass456 |
+| carlos.ruiz | abc789 |
 
 ## Tecnologías
 

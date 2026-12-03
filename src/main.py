@@ -7,7 +7,6 @@ Usage:
 """
 
 import json
-import math
 import os
 import sys
 import time
@@ -23,6 +22,7 @@ project_root = Path(src_dir).parent
 
 from models.persona import Cliente
 from services.excel_service import ExcelService
+from services.seguridad import verificar_password
 from services.sesion_service import SesionService
 from ui.menu import MenuUI
 
@@ -61,10 +61,11 @@ class BancaApp:
         self.ui.mostrar_validando()
         self.ui.limpiar_pantalla()
 
-        registro = df[
-            (df.get("Usuario") == usuario)
-            & (df.get("Contraseña") == contrasena)
-        ]
+        registro = df[df.get("Usuario") == usuario]
+        if not registro.empty and not verificar_password(
+            contrasena, registro.iloc[0].get("Contraseña")
+        ):
+            registro = registro.iloc[0:0]
 
         if registro.empty:
             self.ui.mostrar_error("Usuario o contraseña incorrectos.")

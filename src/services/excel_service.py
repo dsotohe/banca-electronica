@@ -61,10 +61,21 @@ class ExcelService:
         fin: Optional[str] = None,
         hoja: str = "Sesiones",
     ) -> None:
-        """Agrega un registro de sesión al final de la hoja indicada."""
+        """Registra una sesión: una fila por sesión (inicio y cierre en la misma fila)."""
         wb = self._abrir()
         ws = self._hoja(wb, hoja, COLUMNAS_SES)
-        ws.append([usuario, cuenta, inicio, fin or ""])
+        if fin:
+            # Cierre: completar la fila abierta de esa sesión (más reciente primero)
+            for fila in range(ws.max_row, 1, -1):
+                if (
+                    str(ws.cell(fila, 1).value) == str(usuario)
+                    and str(ws.cell(fila, 3).value) == str(inicio)
+                    and not ws.cell(fila, 4).value
+                ):
+                    ws.cell(fila, 4).value = fin
+                    wb.save(self.archivo_excel)
+                    return
+        ws.append([usuario, cuenta, inicio, fin])
         wb.save(self.archivo_excel)
 
     def leer_usuarios(self, hoja=0) -> Optional[pd.DataFrame]:

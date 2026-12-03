@@ -40,6 +40,12 @@ Gestiona ciclo de vida de sesiones:
 - `iniciar(cliente)`: registra inicio de sesión
 - `cerrar(cliente)`: registra cierre de sesión
 
+### Seguridad (`services/seguridad.py`)
+- `hashear_password(password)`: devuelve `pbkdf2_sha256$iteraciones$sal$hash` (PBKDF2-SHA256, sal aleatoria)
+- `verificar_password(password, almacenado)`: compara en tiempo constante; devuelve `False` ante valores inválidos
+
+Cada sesión ocupa **una sola fila** en la hoja `Sesiones`: `iniciar` la crea y `cerrar` completa `CierreSesion`.
+
 ## UI
 
 ### MenuUI

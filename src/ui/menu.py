@@ -1,6 +1,6 @@
 """Interfaz de usuario del menú principal."""
 
-from typing import Optional, Tuple
+from typing import Tuple
 
 try:
     from colorama import Fore, Style, init
