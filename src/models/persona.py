@@ -1,7 +1,8 @@
 """Modelo de Persona y Cliente del sistema bancario."""
 
+import math
 from dataclasses import dataclass
-from typing import Optional
+from typing import List, Optional, Tuple
 
 
 @dataclass
@@ -30,7 +31,7 @@ class Cliente(Persona):
         super().__init__(nombre, apellido)
         self.numero_de_cta = numero_de_cta
         self.balance = float(balance)
-        self.movimientos: list[dict] = []
+        self.movimientos: List[dict] = []
         self.inicio_sesion: Optional[str] = None
         self.cierre_sesion: Optional[str] = None
         self.usuario = usuario or f"{nombre.lower()}.{apellido.lower()}"
@@ -58,6 +59,13 @@ class Cliente(Persona):
             return {
                 "exito": False,
                 "mensaje": "Error: ingrese un número válido.",
+                "saldo": self.balance,
+            }
+
+        if not math.isfinite(valor):
+            return {
+                "exito": False,
+                "mensaje": "Error: el monto debe ser un número finito.",
                 "saldo": self.balance,
             }
 
@@ -111,6 +119,13 @@ class Cliente(Persona):
             return {
                 "exito": False,
                 "mensaje": "Error: ingrese un número válido.",
+                "saldo": self.balance,
+            }
+
+        if not math.isfinite(valor):
+            return {
+                "exito": False,
+                "mensaje": "Error: el monto debe ser un número finito.",
                 "saldo": self.balance,
             }
 

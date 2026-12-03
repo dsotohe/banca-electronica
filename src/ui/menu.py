@@ -1,6 +1,6 @@
 """Interfaz de usuario del menú principal."""
 
-from typing import Optional
+from typing import Optional, Tuple
 
 try:
     from colorama import Fore, Style, init
@@ -107,7 +107,7 @@ class MenuUI:
         """Muestra mensaje de opción inválida."""
         print(Fore.RED + "Opción inválida, intente de nuevo." + Style.RESET_ALL)
 
-    def login_prompt(self) -> tuple[str, str]:
+    def login_prompt(self) -> Tuple[str, str]:
         """Solicita credenciales de login."""
         from getpass import getpass
 

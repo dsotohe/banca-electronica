@@ -1,7 +1,9 @@
 """Servicio de persistencia en Excel para movimientos y sesiones."""
 
+import json
 import os
 from datetime import datetime
+from pathlib import Path
 from typing import Optional
 
 import pandas as pd
@@ -11,7 +13,21 @@ from openpyxl import load_workbook
 class ExcelService:
     """Gestiona la lectura y escritura de datos en archivos Excel."""
 
-    def __init__(self, archivo_excel: str = "usuarios_ejemplo.xlsx"):
+    def __init__(self, archivo_excel: Optional[str] = None):
+        if archivo_excel is None:
+            # Leer configuración si existe
+            config_path = (
+                Path(__file__).resolve().parent.parent.parent / "config" / "settings.json"
+            )
+            if config_path.exists():
+                try:
+                    with open(config_path, "r", encoding="utf-8") as f:
+                        config = json.load(f)
+                    archivo_excel = config.get("excel_file", "data/usuarios_ejemplo.xlsx")
+                except (json.JSONDecodeError, OSError):
+                    archivo_excel = "data/usuarios_ejemplo.xlsx"
+            else:
+                archivo_excel = "data/usuarios_ejemplo.xlsx"
         self.archivo_excel = archivo_excel
 
     def guardar_movimiento(self, movimiento: dict, hoja: str = "Movimientos") -> None:
@@ -72,14 +88,23 @@ class ExcelService:
 
         if os.path.exists(self.archivo_excel):
             try:
+                # Leer hoja existente si está, agregar filas al final
+                try:
+                    df_existente = pd.read_excel(
+                        self.archivo_excel, sheet_name=hoja
+                    )
+                    df_combinado = pd.concat(
+                        [df_existente, df_sesion], ignore_index=True
+                    )
+                except (ValueError, KeyError):
+                    # Hoja no existe, crear nueva
+                    df_combinado = df_sesion
+
                 with pd.ExcelWriter(
-                    self.archivo_excel,
-                    engine="openpyxl",
-                    mode="a",
-                    if_sheet_exists="overlay",
+                    self.archivo_excel, engine="openpyxl", mode="w"
                 ) as writer:
-                    df_sesion.to_excel(
-                        writer, sheet_name=hoja, index=False, header=False
+                    df_combinado.to_excel(
+                        writer, sheet_name=hoja, index=False
                     )
             except (OSError, ValueError):
                 with pd.ExcelWriter(
@@ -141,10 +166,9 @@ class ExcelService:
             with pd.ExcelWriter(
                 self.archivo_excel,
                 engine="openpyxl",
-                mode="a",
-                if_sheet_exists="replace",
+                mode="w",
             ) as writer:
-                df.to_excel(writer, sheet_name="Sheet1", index=False)
+                df.to_excel(writer, sheet_name=hoja, index=False)
             return True
         except (KeyError, ValueError, OSError):
             return False

@@ -6,16 +6,20 @@ Usage:
     python src/main.py
 """
 
+import json
+import math
 import os
 import sys
 import time
+from pathlib import Path
+from typing import Optional
 
 # Añadir el directorio src al path para importar módulos
 src_dir = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, src_dir)
 
-# Directorio raíz del proyecto (para localizar archivos de datos)
-project_root = os.path.dirname(src_dir)
+# Directorio raíz del proyecto (para localizar archivos de datos y config)
+project_root = Path(src_dir).parent
 
 from models.persona import Cliente
 from services.excel_service import ExcelService
@@ -67,13 +71,12 @@ class BancaApp:
             return None
 
         datos = registro.iloc[0]
-        nombre = datos.get("Nombre", usuario.split(".")[0] if "." in usuario else usuario)
-        apellido = datos.get("Apellido", usuario.split(".")[1] if "." in usuario else "")
-        cuenta = datos.get("Cuenta", "")
+        nombre = str(datos.get("Nombre", usuario.split(".")[0] if "." in usuario else usuario))
+        apellido = str(datos.get("Apellido", usuario.split(".")[1] if "." in usuario else ""))
+        cuenta = str(datos.get("Cuenta", ""))
         balance = float(datos.get("Balance Inicial", 0.0))
 
         cliente = Cliente(nombre, apellido, cuenta, balance, usuario=usuario)
-        cliente.iniciar_sesion()
         self.sesion_service.iniciar(cliente)
 
         self.ui.mostrar_exito(
@@ -120,6 +123,9 @@ class BancaApp:
 
         if resultado["exito"]:
             self.excel_service.guardar_movimiento(resultado["movimiento"])
+            self.excel_service.actualizar_balance_usuario(
+                cliente.usuario, cliente.balance
+            )
         self.ui.pausar()
 
     def _manejar_retiro(self, cliente: Cliente) -> None:
@@ -137,17 +143,33 @@ class BancaApp:
 
         if resultado["exito"]:
             self.excel_service.guardar_movimiento(resultado["movimiento"])
+            self.excel_service.actualizar_balance_usuario(
+                cliente.usuario, cliente.balance
+            )
         self.ui.pausar()
 
     def _cerrar_sesion(self, cliente: Cliente) -> None:
         """Cierra la sesión del cliente."""
-        cliente.cerrar_sesion()
         self.sesion_service.cerrar(cliente)
         self.ui.limpiar_pantalla()
         self.ui.mostrar_despedida()
 
-    def ejecutar(self, archivo_usuarios: str = "usuarios_ejemplo.xlsx") -> None:
+    def ejecutar(self, archivo_usuarios: Optional[str] = None) -> None:
         """Ejecuta la aplicación principal."""
+        # Leer configuración si existe
+        config_path = project_root / "config" / "settings.json"
+        archivo_default = "data/usuarios_ejemplo.xlsx"
+        if config_path.exists():
+            try:
+                with open(config_path, "r", encoding="utf-8") as f:
+                    config = json.load(f)
+                archivo_default = config.get("excel_file", archivo_default)
+            except (json.JSONDecodeError, OSError):
+                pass
+
+        if archivo_usuarios is None:
+            archivo_usuarios = archivo_default
+
         self.ui.limpiar_pantalla()
         self.ui.mostrar_bienvenida()
         time.sleep(1)
@@ -159,7 +181,5 @@ class BancaApp:
 
 
 if __name__ == "__main__":
-    from typing import Optional
-
     app = BancaApp()
     app.ejecutar()
