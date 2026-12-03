@@ -45,7 +45,7 @@ class BancaApp:
         Returns:
             Instancia de Cliente si el login es exitoso, None en caso contrario.
         """
-        ruta = os.path.join(project_root, nombre_archivo)
+        ruta = self.excel_service.archivo_excel
         if not os.path.exists(ruta):
             self.ui.mostrar_error(f"No se encontró el archivo: {ruta}")
             return None

@@ -28,4 +28,5 @@ Thumbs.db
 
 # Datos de prueba
 data/*.xlsx
-!data/usuarios_ejemplo.xlsx
+!data/usuarios_ejemplo.xlsx*.bak
+__pycache__/
