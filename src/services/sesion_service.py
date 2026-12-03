@@ -16,7 +16,6 @@ class SesionService:
             usuario=cliente.usuario,
             cuenta=cliente.numero_de_cta,
             inicio=cliente.inicio_sesion,
-            hoja="Sesiones",
         )
 
     def cerrar(self, cliente) -> None:
@@ -27,7 +26,6 @@ class SesionService:
             cuenta=cliente.numero_de_cta,
             inicio=cliente.inicio_sesion or "",
             fin=cliente.cierre_sesion,
-            hoja="Sesiones",
         )
 
     @staticmethod

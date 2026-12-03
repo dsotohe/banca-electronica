@@ -1,27 +1,41 @@
 """Interfaz de usuario del menú principal."""
 
+import os
+import time
+from getpass import getpass
 from typing import Tuple
+
+
+class _SinColor:
+    """Devuelve cadenas vacías en lugar de códigos de color."""
+
+    def __getattr__(self, name):
+        return ""
+
 
 try:
     from colorama import Fore, Style, init
 
     init(autoreset=True)
-    _COLORS = True
-except ImportError:
-    _COLORS = False
-
-    class _Dummy:
-        def __getattr__(self, name):
-            return ""
-
-    Fore = _Dummy()
-    Style = _Dummy()
+except ImportError:  # sin colorama la app funciona, solo que sin colores
+    Fore = Style = _SinColor()
 
 
 class MenuUI:
     """Interfaz de usuario para el menú de operaciones bancarias."""
 
-    def __init__(self):
+    def __init__(
+        self,
+        app_name: str = "Banca Electrónica",
+        version: str = "",
+        use_colors: bool = True,
+        clear_screen: bool = True,
+    ):
+        self.app_name = app_name
+        self.version = version
+        self.clear_screen = clear_screen
+        self.fore = Fore if use_colors else _SinColor()
+        self.style = Style if use_colors else _SinColor()
         self.opciones = {
             "1": "Realizar Depósito",
             "2": "Realizar Retiro",
@@ -30,9 +44,9 @@ class MenuUI:
         }
 
     def limpiar_pantalla(self) -> None:
-        """Limpia la consola si hay terminal disponible."""
-        import os
-
+        """Limpia la consola si está habilitado en la configuración."""
+        if not self.clear_screen:
+            return
         if os.isatty(1):
             os.system("cls" if os.name == "nt" else "clear")
         else:
@@ -40,7 +54,7 @@ class MenuUI:
 
     def mostrar_encabezado(self, cliente) -> None:
         """Muestra el encabezado con datos del cliente."""
-        print(Fore.BLUE + "=== BANCA ELECTRÓNICA ===" + Style.RESET_ALL)
+        print(self.fore.BLUE + f"=== {self.app_name.upper()} ===" + self.style.RESET_ALL)
         print(
             f"Cliente: {cliente.nombre_completo()} - "
             f"Cuenta: {cliente.numero_de_cta}"
@@ -49,10 +63,8 @@ class MenuUI:
 
     def mostrar_menu(self) -> None:
         """Muestra las opciones del menú."""
-        print("1. Realizar Depósito")
-        print("2. Realizar Retiro")
-        print("3. Revisar saldo")
-        print("4. Cerrar sesión")
+        for clave, texto in self.opciones.items():
+            print(f"{clave}. {texto}")
 
     def solicitar_opcion(self) -> str:
         """Solicita al usuario que seleccione una opción."""
@@ -74,10 +86,8 @@ class MenuUI:
 
     def mostrar_resultado(self, resultado: dict) -> None:
         """Muestra el resultado de una operación."""
-        if resultado["exito"]:
-            print(Fore.GREEN + resultado["mensaje"] + Style.RESET_ALL)
-        else:
-            print(Fore.RED + resultado["mensaje"] + Style.RESET_ALL)
+        color = self.fore.GREEN if resultado["exito"] else self.fore.RED
+        print(color + resultado["mensaje"] + self.style.RESET_ALL)
 
     def mostrar_saldo(self, cliente) -> None:
         """Muestra el saldo actual del cliente."""
@@ -88,44 +98,44 @@ class MenuUI:
         input("Presione Enter para continuar...")
 
     def mostrar_bienvenida(self) -> None:
-        """Muestra el mensaje de bienvenida."""
-        import time
-
-        print(Fore.BLUE + "=== BIENVENIDO A SU BANCA ELECTRÓNICA ===" + Style.RESET_ALL)
+        """Muestra el mensaje de bienvenida con nombre y versión de la app."""
+        print(
+            self.fore.BLUE
+            + f"=== BIENVENIDO A {self.app_name.upper()} ==="
+            + self.style.RESET_ALL
+        )
+        if self.version:
+            print(f"v{self.version}")
         time.sleep(1)
 
     def mostrar_despedida(self) -> None:
         """Muestra el mensaje de despedida."""
         print(
-            Fore.BLUE
+            self.fore.BLUE
             + "Sesión finalizada. ¡Gracias por usar la banca electrónica!"
-            + Style.RESET_ALL
+            + self.style.RESET_ALL
         )
         self.pausar()
 
     def opcion_invalida(self) -> None:
         """Muestra mensaje de opción inválida."""
-        print(Fore.RED + "Opción inválida, intente de nuevo." + Style.RESET_ALL)
+        print(self.fore.RED + "Opción inválida, intente de nuevo." + self.style.RESET_ALL)
 
     def login_prompt(self) -> Tuple[str, str]:
         """Solicita credenciales de login."""
-        from getpass import getpass
-
         usuario = input("Ingrese su usuario: ")
         contrasena = getpass("Ingrese su contraseña: ")
         return usuario, contrasena
 
     def mostrar_validando(self) -> None:
         """Muestra mensaje de validación en curso."""
-        import time
-
-        print(Fore.BLUE + "Validando información..." + Style.RESET_ALL)
+        print(self.fore.BLUE + "Validando información..." + self.style.RESET_ALL)
         time.sleep(1)
 
     def mostrar_error(self, mensaje: str) -> None:
         """Muestra un mensaje de error."""
-        print(Fore.RED + mensaje + Style.RESET_ALL)
+        print(self.fore.RED + mensaje + self.style.RESET_ALL)
 
     def mostrar_exito(self, mensaje: str) -> None:
         """Muestra un mensaje de éxito."""
-        print(Fore.GREEN + mensaje + Style.RESET_ALL)
+        print(self.fore.GREEN + mensaje + self.style.RESET_ALL)

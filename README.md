@@ -55,6 +55,18 @@ banca-electronica/
 └── docs/              # Documentación técnica
 ```
 
+## Configuración
+
+`config/settings.json` controla el comportamiento sin tocar el código (si falta o no es válido, se usan valores por defecto):
+
+| Clave | Descripción |
+|---|---|
+| `app_name`, `version` | Nombre y versión que se muestran en la interfaz |
+| `excel_file` | Excel de datos (un nombre simple se busca en `data/`) |
+| `sheets.movimientos`, `sheets.sesiones` | Hojas donde se registran movimientos y sesiones |
+| `ui.use_colors` | Activa o desactiva los colores de la terminal |
+| `ui.clear_screen` | Limpia la pantalla entre menús |
+
 ## Usuarios de ejemplo
 
 Al correr `python data/generar_ejemplo.py` se crea el Excel a partir del CSV (datos ficticios de demostración). Las contraseñas se guardan en el Excel con hash PBKDF2-SHA256 y sal, nunca en texto plano.

@@ -6,20 +6,14 @@ Usage:
     python src/main.py
 """
 
-import json
 import os
 import sys
-import time
-from pathlib import Path
 from typing import Optional
 
 # Añadir el directorio src al path para importar módulos
-src_dir = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, src_dir)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-# Directorio raíz del proyecto (para localizar archivos de datos y config)
-project_root = Path(src_dir).parent
-
+from configuracion import cargar_config, ruta_excel
 from models.persona import Cliente
 from services.excel_service import ExcelService
 from services.seguridad import verificar_password
@@ -30,17 +24,23 @@ from ui.menu import MenuUI
 class BancaApp:
     """Aplicación principal de Banca Electrónica."""
 
-    def __init__(self):
-        self.ui = MenuUI()
-        self.excel_service = ExcelService()
+    def __init__(self, config: Optional[dict] = None):
+        self.config = config or cargar_config()
+        ui = self.config["ui"]
+        self.ui = MenuUI(
+            app_name=self.config["app_name"],
+            version=self.config["version"],
+            use_colors=ui["use_colors"],
+            clear_screen=ui["clear_screen"],
+        )
+        self.excel_service = ExcelService(
+            ruta_excel(self.config), hojas=self.config["sheets"]
+        )
         self.sesion_service = SesionService(self.excel_service)
 
-    def login_desde_excel(self, nombre_archivo: str) -> Optional[Cliente]:
+    def login_desde_excel(self) -> Optional[Cliente]:
         """
-        Valida usuario y contraseña contra un archivo Excel y devuelve un Cliente.
-
-        Args:
-            nombre_archivo: Nombre del archivo Excel con los usuarios.
+        Valida usuario y contraseña contra el Excel de usuarios.
 
         Returns:
             Instancia de Cliente si el login es exitoso, None en caso contrario.
@@ -155,36 +155,16 @@ class BancaApp:
         self.ui.limpiar_pantalla()
         self.ui.mostrar_despedida()
 
-    def ejecutar(self, archivo_usuarios: Optional[str] = None) -> None:
+    def ejecutar(self) -> None:
         """Ejecuta la aplicación principal."""
-        # Leer configuración si existe
-        config_path = project_root / "config" / "settings.json"
-        archivo_default = "data/usuarios_ejemplo.xlsx"
-        if config_path.exists():
-            try:
-                with open(config_path, "r", encoding="utf-8") as f:
-                    config = json.load(f)
-                archivo_default = config.get("excel_file", archivo_default)
-            except (json.JSONDecodeError, OSError):
-                pass
-
-        if archivo_usuarios is None:
-            archivo_usuarios = archivo_default
-
-        # Asegurar que la ruta esté bajo data/ si no trae directorio
-        if "/" not in archivo_usuarios and "\\" not in archivo_usuarios:
-            archivo_usuarios = os.path.join("data", archivo_usuarios)
-
         self.ui.limpiar_pantalla()
         self.ui.mostrar_bienvenida()
-        time.sleep(1)
         self.ui.limpiar_pantalla()
 
-        cliente = self.login_desde_excel(archivo_usuarios)
+        cliente = self.login_desde_excel()
         if cliente:
             self.menu(cliente)
 
 
 if __name__ == "__main__":
-    app = BancaApp()
-    app.ejecutar()
+    BancaApp().ejecutar()

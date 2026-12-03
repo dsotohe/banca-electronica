@@ -13,6 +13,8 @@ RUTA_DEFAULT = os.path.join(
     "usuarios_ejemplo.xlsx",
 )
 
+HOJAS_DEFAULT = {"movimientos": "Movimientos", "sesiones": "Sesiones"}
+
 COLUMNAS_MOV = [
     "usuario", "cliente", "cuenta", "movimiento",
     "monto", "saldo_final", "fecha", "hora",
@@ -23,8 +25,11 @@ COLUMNAS_SES = ["Usuario", "Cuenta", "InicioSesion", "CierreSesion"]
 class ExcelService:
     """Gestiona la lectura y escritura de datos en archivos Excel."""
 
-    def __init__(self, archivo_excel: Optional[str] = None):
+    def __init__(
+        self, archivo_excel: Optional[str] = None, hojas: Optional[dict] = None
+    ):
         self.archivo_excel = archivo_excel or RUTA_DEFAULT
+        self.hojas = {**HOJAS_DEFAULT, **(hojas or {})}
 
     def _abrir(self):
         """Abre el libro existente o crea uno nuevo."""
@@ -46,10 +51,12 @@ class ExcelService:
         ws.append(columnas)
         return ws
 
-    def guardar_movimiento(self, movimiento: dict, hoja: str = "Movimientos") -> None:
-        """Agrega un movimiento al final de la hoja indicada."""
+    def guardar_movimiento(
+        self, movimiento: dict, hoja: Optional[str] = None
+    ) -> None:
+        """Agrega un movimiento al final de la hoja de movimientos."""
         wb = self._abrir()
-        ws = self._hoja(wb, hoja, COLUMNAS_MOV)
+        ws = self._hoja(wb, hoja or self.hojas["movimientos"], COLUMNAS_MOV)
         ws.append([movimiento.get(c) for c in COLUMNAS_MOV])
         wb.save(self.archivo_excel)
 
@@ -59,11 +66,11 @@ class ExcelService:
         cuenta: str,
         inicio: str,
         fin: Optional[str] = None,
-        hoja: str = "Sesiones",
+        hoja: Optional[str] = None,
     ) -> None:
         """Registra una sesión: una fila por sesión (inicio y cierre en la misma fila)."""
         wb = self._abrir()
-        ws = self._hoja(wb, hoja, COLUMNAS_SES)
+        ws = self._hoja(wb, hoja or self.hojas["sesiones"], COLUMNAS_SES)
         if fin:
             # Cierre: completar la fila abierta de esa sesión (más reciente primero)
             for fila in range(ws.max_row, 1, -1):

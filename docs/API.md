@@ -40,6 +40,10 @@ Gestiona ciclo de vida de sesiones:
 - `iniciar(cliente)`: registra inicio de sesión
 - `cerrar(cliente)`: registra cierre de sesión
 
+### Configuración (`configuracion.py`)
+- `cargar_config(ruta=None)`: lee `config/settings.json` y lo completa con valores por defecto
+- `ruta_excel(config)`: resuelve la ruta del Excel (nombre simple → `data/`)
+
 ### Seguridad (`services/seguridad.py`)
 - `hashear_password(password)`: devuelve `pbkdf2_sha256$iteraciones$sal$hash` (PBKDF2-SHA256, sal aleatoria)
 - `verificar_password(password, almacenado)`: compara en tiempo constante; devuelve `False` ante valores inválidos
