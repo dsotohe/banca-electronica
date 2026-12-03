@@ -79,7 +79,7 @@ Al correr `python data/generar_ejemplo.py` se crea el Excel a partir del CSV (da
 
 ## Tecnologías
 
-- Python 3.9+
+- Python 3.12+ (probado en CI con 3.12 y 3.13)
 - pandas — manipulación de datos y Excel
 - openpyxl — lectura/escritura de archivos Excel
 - colorama — colores en terminal
