@@ -1,5 +1,7 @@
 # Banca Electrónica
 
+[![Tests](https://github.com/dsotohe/banca-electronica/actions/workflows/tests.yml/badge.svg)](https://github.com/dsotohe/banca-electronica/actions/workflows/tests.yml)
+
 Sistema de gestión de cuentas bancarias con registro de movimientos, control de sesiones y persistencia en Excel. Desarrollado en Python como proyecto de portafolio para Desarrollador Junior / Application Support.
 
 ## Características
