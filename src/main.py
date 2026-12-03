@@ -170,6 +170,10 @@ class BancaApp:
         if archivo_usuarios is None:
             archivo_usuarios = archivo_default
 
+        # Asegurar que la ruta esté bajo data/ si no trae directorio
+        if "/" not in archivo_usuarios and "\\" not in archivo_usuarios:
+            archivo_usuarios = os.path.join("data", archivo_usuarios)
+
         self.ui.limpiar_pantalla()
         self.ui.mostrar_bienvenida()
         time.sleep(1)

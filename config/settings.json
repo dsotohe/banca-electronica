@@ -1,7 +1,7 @@
 {
   "app_name": "Banca Electrónica",
   "version": "1.0.0",
-  "excel_file": "usuarios_ejemplo.xlsx",
+  "excel_file": "data/usuarios_ejemplo.xlsx",
   "sheets": {
     "movimientos": "Movimientos",
     "sesiones": "Sesiones",
